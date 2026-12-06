@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id"><head><base target="_top"><meta charset="utf-8">
+<style>
+body{margin:0;background:<?= pdf ? '#fff' : '#eef2ef' ?>;font-family:"Times New Roman",Times,serif;color:#111}
+.bar{max-width:800px;margin:0 auto;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:14px system-ui,sans-serif}
+.bar input,.bar button,.bar a{padding:8px 12px;border-radius:8px;border:1px solid #aab;font:inherit}.bar button{background:#1b6b4a;color:#fff;border:0;font-weight:700;cursor:pointer}
+.paper{max-width:800px;margin:0 auto;background:#fff;padding:28px 34px;font-size:12pt;line-height:1.45}
+.kop{display:flex;align-items:center;gap:16px;border-bottom:4px double #111;padding-bottom:10px;text-align:center}
+.lg{width:78px;height:78px;border-radius:50%;border:3px solid #1b6b4a;color:#1b6b4a;display:flex;align-items:center;justify-content:center;font:700 22px Georgia,serif;flex:none;overflow:hidden}.lg:has(img){border:0;border-radius:0}.lg img{width:100%;height:100%;object-fit:contain}
+.t{flex:1}.t b{display:block;font-size:17pt;letter-spacing:1px}.t small{display:block;font-size:10pt}
+h2{text-align:center;font-size:12.5pt;margin:18px 0 2px;text-decoration:underline}.p{text-align:center;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:11pt;margin:6px 0 14px}th,td{border:1px solid #111;padding:4px 6px}th{background:#e8efe9}td.c{text-align:center}
+.ttd{display:flex;justify-content:space-between;margin-top:34px;text-align:center}.ttd div{width:44%}.sp{height:64px}.sc{overflow-x:auto}
+@media print{.bar{display:none}body{background:#fff}.paper{padding:0}@page{size:A4;margin:18mm}}
+</style></head><body>
+<? if (!pdf) { ?>
+<div class="bar"><label>Periode <input type="month" id="m" value="<?= d.periodeKey ?>"></label>
+<button onclick="window.print()">Cetak / PDF</button><button id="ar">Simpan arsip ke Drive</button><a href="<?!= url ?>?page=admin&k=<?!= key ?>">← Dasbor</a><span id="msg"></span></div>
+<? } ?>
+<div class="sc"><div class="paper">
+<div class="kop"><div class="lg"><? if (kop.logoL) { ?><img src="<?= kop.logoL ?>"><? } else { ?>IA<? } ?></div>
+<div class="t"><b><?= kop.yayasan ?></b><small><?= kop.unitText ?></small><small><?= kop.alamat ?></small><small><?= kop.kontak ?></small></div>
+<div class="lg" style="<?= kop.logoR ? '' : 'visibility:hidden' ?>"><? if (kop.logoR) { ?><img src="<?= kop.logoR ?>"><? } ?></div></div>
+<h2>LAPORAN BULANAN INVENTARIS SARANA DAN PRASARANA</h2><p class="p">Periode: <?= d.periode ?></p>
+
+<b>A. Rekapitulasi Kondisi Barang per Unit</b>
+<table><tr><th>No</th><th>Unit</th><th>Total</th><th>Baik</th><th>Rusak Ringan</th><th>Rusak Berat</th><th>% Baik</th><th>Nilai Aset (Rp)</th></tr>
+<? var T=[0,0,0,0]; for (var i=0;i<d.rekap.length;i++){ var r=d.rekap[i]; T[0]+=r.total;T[1]+=r.baik;T[2]+=r.rr;T[3]+=r.rb; ?>
+<tr><td class="c"><?= i+1 ?></td><td><?= r.unit ?></td><td class="c"><?= r.total ?></td><td class="c"><?= r.baik ?></td><td class="c"><?= r.rr ?></td><td class="c"><?= r.rb ?></td><td class="c"><?= r.total ? Math.round(r.baik/r.total*100) : 0 ?>%</td><td style="text-align:right"><?= r.nilaiTxt ?></td></tr>
+<? } ?>
+<tr><th colspan="2">Total</th><th><?= T[0] ?></th><th><?= T[1] ?></th><th><?= T[2] ?></th><th><?= T[3] ?></th><th><?= T[0] ? Math.round(T[1]/T[0]*100) : 0 ?>%</th><th style="text-align:right"><?= d.totalNilaiTxt ?></th></tr></table>
+
+<b>B. Barang yang Memerlukan Perbaikan / Penggantian</b>
+<table><tr><th>Unit</th><th>Ruangan/Kelas</th><th>Barang</th><th>Rusak Ringan</th><th>Rusak Berat</th><th>Status</th></tr>
+<? if (!d.det.length) { ?><tr><td colspan="6" class="c">Tidak ada.</td></tr><? } ?>
+<? for (var j=0;j<d.det.length;j++){ var x=d.det[j]; ?><tr><td><?= x.unit ?></td><td><?= x.ruang ?></td><td><?= x.barang ?></td><td class="c"><?= x.rr ?></td><td class="c"><?= x.rb ?></td><td><?= x.status ?></td></tr><? } ?></table>
+
+<b>C. Laporan Kerusakan Masuk Bulan <?= d.periode ?></b>
+<table><tr><th>No. Laporan</th><th>Tanggal</th><th>Unit</th><th>Barang</th><th>Tingkat</th><th>Status</th></tr>
+<? if (!d.lap.length) { ?><tr><td colspan="6" class="c">Tidak ada laporan.</td></tr><? } ?>
+<? for (var k=0;k<d.lap.length;k++){ var l=d.lap[k]; ?><tr><td><?= l.id ?></td><td class="c"><?= l.tgl ?></td><td><?= l.unit ?></td><td><?= l.barang ?></td><td class="c"><?= l.tingkat ?></td><td class="c"><?= l.status ?></td></tr><? } ?></table>
+
+<div class="ttd"><div>Mengetahui,<br>Ketua Yayasan<div class="sp"></div><b><?= kop.ketua ?></b></div>
+<div><?= kop.kota ?>, <?= d.tanggal ?><br>Kepala Sarpras<div class="sp"></div><b><?= kop.kasarpras ?></b></div></div>
+</div></div>
+<? if (!pdf) { ?><script>
+document.getElementById('m').onchange=function(){window.top.location.href='<?!= url ?>?page=bulanan&k=<?!= key ?>&periode='+this.value};
+document.getElementById('ar').onclick=function(){var pin=prompt('PIN petugas:');if(!pin)return;var m=document.getElementById('msg');m.textContent='Menyimpan…';
+ google.script.run.withSuccessHandler(function(u){m.textContent='';var a=document.createElement('a');a.href=u;a.target='_blank';a.textContent='Arsip tersimpan – buka';m.append(a)})
+ .withFailureHandler(function(e){m.textContent=e.message}).simpanArsip(pin,'<?= d.periodeKey ?>')};
+</script><? } ?>
+</body></html>
